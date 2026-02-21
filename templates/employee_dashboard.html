@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+{% block page_title %}Employee Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="glass-panel p-8 rounded-2xl text-center shadow-lg border-t-4 border-emerald-500">
+        <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner font-bold uppercase">
+            {{ session.get('user_name', 'U')[0] }}
+        </div>
+        
+        <h2 class="text-3xl font-bold text-slate-800 mb-2 tracking-tight">Welcome, {{ session.get('user_name', 'Employee') }}!</h2>
+        <p class="text-slate-500 mb-8 max-w-md mx-auto">You are securely logged into your QRAttend employee portal.</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-50 border border-slate-100 p-6 rounded-xl hover:shadow-md transition-shadow">
+                <i class='bx bx-id-card text-emerald-500 text-3xl mb-3'></i>
+                <h3 class="font-semibold text-slate-700">Your Badge</h3>
+                <p class="text-sm text-slate-500 mt-1">Present your QR code at the scanner to clock in or out.</p>
+            </div>
+            
+            {% if 'scanner' in session.get('permissions', '') %}
+            <a href="/scanner" class="bg-indigo-50 border border-indigo-100 p-6 rounded-xl hover:shadow-md transition-shadow group flex flex-col items-center justify-center">
+                <i class='bx bx-camera text-indigo-500 text-3xl mb-3 group-hover:scale-110 transition-transform'></i>
+                <h3 class="font-semibold text-indigo-700">Open Web Scanner</h3>
+                <p class="text-sm text-indigo-500 mt-1">Launch the camera device</p>
+            </a>
+            {% else %}
+            <div class="bg-slate-50 border border-slate-100 p-6 rounded-xl">
+                <i class='bx bx-time text-slate-400 text-3xl mb-3'></i>
+                <h3 class="font-semibold text-slate-700">Schedule</h3>
+                <p class="text-sm text-slate-500 mt-1">See your manager for scheduling updates.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

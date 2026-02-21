@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% set active_page = "roles" %}
+{% block page_title %}Roles & Permissions{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Add Role Form (Left Column) -->
+    <div class="lg:col-span-1">
+        <div class="glass-panel p-6 rounded-2xl">
+            <div class="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
+                <div class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600">
+                    <i class='bx bx-shield-quarter text-xl'></i>
+                </div>
+                <h2 class="text-lg font-semibold text-slate-800">Create New Role</h2>
+            </div>
+            
+            <form action="/add_role" method="POST" class="flex flex-col gap-5">
+                <!-- Role Name -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Role Name</label>
+                    <input type="text" name="name" required class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all" placeholder="e.g. Supervisor">
+                </div>
+                
+                <!-- Permissions -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-3">Assign Permissions</label>
+                    <div class="flex flex-col gap-3">
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" name="permissions" value="dashboard" class="w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-colors cursor-pointer">
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 group-hover:text-indigo-600 transition-colors">Employee Dashboard</p>
+                                <p class="text-xs text-slate-500">View and add users</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" name="permissions" value="logs" class="w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-colors cursor-pointer">
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 group-hover:text-indigo-600 transition-colors">Attendance Logs</p>
+                                <p class="text-xs text-slate-500">View check-in/out records</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" name="permissions" value="scanner" class="w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-colors cursor-pointer">
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 group-hover:text-indigo-600 transition-colors">QR Scanner</p>
+                                <p class="text-xs text-slate-500">Access the web camera scanner</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" name="permissions" value="roles" class="w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 transition-colors cursor-pointer">
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 group-hover:text-indigo-600 transition-colors">Roles Management</p>
+                                <p class="text-xs text-slate-500">Create & manage roles</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Submit -->
+                <button type="submit" class="mt-4 w-full py-2.5 px-4 rounded-lg text-white font-medium bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 shadow-md transition-all flex items-center justify-center gap-2">
+                    <i class='bx bx-check-shield'></i>
+                    Save Role
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Roles Table (Right Column) -->
+    <div class="lg:col-span-2">
+        <div class="glass-panel rounded-2xl overflow-hidden flex flex-col h-full">
+            <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-white">
+                <h2 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                    <i class='bx bx-check-square text-slate-400'></i>
+                    System Roles
+                </h2>
+            </div>
+            
+            <div class="overflow-x-auto flex-1 p-2">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 w-1/4">Role Name</th>
+                            <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">Granted Permissions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for role in roles %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-4 py-4 align-top">
+                                <span class="text-sm font-semibold text-slate-800">{{ role[1] }}</span>
+                            </td>
+                            <td class="px-4 py-4">
+                                <div class="flex flex-wrap gap-2">
+                                    <!-- Parsing the comma separated permissions -->
+                                    {% set perms = role[2].split(',') %}
+                                    {% for perm in perms %}
+                                        {% if perm|trim %}
+                                        <span class="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-1 space-x-1 border border-slate-200">
+                                            {% if perm == 'dashboard' %}<i class='bx bx-grid-alt text-slate-500 text-xs'></i>
+                                            {% elif perm == 'logs' %}<i class='bx bx-list-ul text-slate-500 text-xs'></i>
+                                            {% elif perm == 'scanner' %}<i class='bx bx-camera text-slate-500 text-xs'></i>
+                                            {% elif perm == 'roles' %}<i class='bx bx-shield-quarter text-slate-500 text-xs'></i>
+                                            {% endif %}
+                                            <span class="text-xs font-medium text-slate-700 capitalize">{{ perm }}</span>
+                                        </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="px-4 py-8 text-center text-slate-500">
+                                <p>No roles defined.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

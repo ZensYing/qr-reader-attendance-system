@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% set active_page = "scanner" %}
+{% block page_title %}Web Scanner{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    
+    <div class="text-center mb-8">
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Live Attendance Scanner</h2>
+        <p class="text-slate-500">Select mode below and scan a registered QR code to log attendance.</p>
+    </div>
+
+    <!-- Scanner Container -->
+    <div class="glass-panel rounded-2xl overflow-hidden shadow-xl border border-slate-200/60 bg-white">
+        
+        <!-- Mode Selector Toolbar -->
+        <div class="p-4 border-b border-slate-100 bg-slate-50 flex justify-center">
+            
+            <div class="inline-flex bg-slate-200/50 p-1 rounded-xl shadow-inner relative">
+                <!-- Check-in Radio -->
+                <input type="radio" name="modeSelector" id="modeCheckin" value="checkin" class="peer/checkin sr-only" checked onchange="setMode('checkin')">
+                <label for="modeCheckin" class="cursor-pointer px-6 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-500 peer-checked/checkin:bg-white peer-checked/checkin:text-emerald-600 peer-checked/checkin:shadow-sm">
+                    <i class='bx bx-log-in-circle text-lg'></i>
+                    CHECK IN
+                </label>
+                
+                <!-- Check-out Radio -->
+                <input type="radio" name="modeSelector" id="modeCheckout" value="checkout" class="peer/checkout sr-only" onchange="setMode('checkout')">
+                <label for="modeCheckout" class="cursor-pointer px-6 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-500 peer-checked/checkout:bg-white peer-checked/checkout:text-amber-500 peer-checked/checkout:shadow-sm">
+                    <i class='bx bx-log-out-circle text-lg'></i>
+                    CHECK OUT
+                </label>
+            </div>
+
+        </div>
+
+        <!-- Video Feed Wrapper -->
+        <div class="relative bg-slate-900 aspect-video flex items-center justify-center overflow-hidden">
+            <!-- Loading skeleton/placeholder -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-500 z-0">
+                <i class='bx bx-camera text-4xl mb-2 opacity-50 animate-pulse'></i>
+                <span class="text-sm font-medium">Initializing camera...</span>
+            </div>
+            
+            <!-- Actual Video Stream (z-10 puts it above the placeholder once it loads) -->
+            <img id="videoStream" src="{{ url_for('video_feed', mode='checkin') }}" class="relative z-10 w-full h-full object-cover">
+            
+            <!-- Target Overlay Graphic -->
+            <div class="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
+                <div class="w-64 h-64 border-2 border-dashed border-white/30 rounded-3xl relative">
+                    <!-- Corner markers -->
+                    <div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-white/70 rounded-tl-2xl -ml-1 -mt-1"></div>
+                    <div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-white/70 rounded-tr-2xl -mr-1 -mt-1"></div>
+                    <div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-white/70 rounded-bl-2xl -ml-1 -mb-1"></div>
+                    <div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-white/70 rounded-br-2xl -mr-1 -mb-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bar -->
+        <div class="px-6 py-4 bg-slate-800 text-slate-300 flex justify-between items-center text-sm">
+            <div class="flex items-center gap-2">
+                <span class="relative flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span>System Active</span>
+            </div>
+            <div>
+                Camera: <span class="text-white font-medium">Default WebCam</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function setMode(mode) {
+        const img = document.getElementById('videoStream');
+        // Add a timestamp to prevent browser caching when switching modes
+        img.src = "/video_feed?mode=" + mode + "&t=" + new Date().getTime();
+    }
+</script>
+{% endblock %}

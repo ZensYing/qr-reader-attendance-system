@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - QRAttend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-grad { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+        .glass-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-grad min-h-screen flex items-center justify-center p-4">
+
+    <div class="glass-panel w-full max-w-md rounded-2xl shadow-xl overflow-hidden border border-white border-opacity-40 relative">
+        <!-- Top accent line -->
+        <div class="h-1.5 w-full bg-gradient-to-r from-emerald-400 to-blue-500"></div>
+        
+        <div class="p-8">
+            <!-- Logo Section -->
+            <div class="flex flex-col items-center justify-center mb-8">
+                <div class="h-14 w-14 bg-gradient-to-tr from-emerald-500 to-emerald-400 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-4 transform -rotate-3">
+                    <i class='bx bx-qr-scan text-white text-3xl font-bold'></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">QRAttend Portal</h1>
+                <p class="text-sm text-slate-500 mt-1 font-medium text-center">Enter your Email and current 30s OTP to login.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(category_filter=["error"]) %}
+              {% if messages %}
+                <div class="mb-6 p-4 rounded-lg bg-red-50 border border-red-100 flex items-start gap-3">
+                    <i class='bx bx-error-circle text-red-500 text-xl mt-0.5'></i>
+                    <div>
+                        <h4 class="text-sm font-semibold text-red-800">Authentication Failed</h4>
+                        <ul class="text-xs text-red-600 mt-1 list-disc list-inside">
+                        {% for message in messages %}
+                            <li>{{ message }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="/login" method="POST" class="space-y-5">
+                <div>
+                    <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5 ml-1">Email Address</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class='bx bx-envelope text-lg'></i>
+                        </div>
+                        <input type="email" name="email" id="email" required 
+                               class="block w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-shadow transition-colors"
+                               placeholder="e.g. john@example.com" value="">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="otp_code" class="block text-sm font-semibold text-slate-700 mb-1.5 ml-1">Login Code (OTP)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class='bx bx-lock-alt text-lg'></i>
+                        </div>
+                        <input type="text" name="otp_code" id="otp_code" required maxlength="6"
+                               class="block w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl text-slate-900 bg-slate-50 tracking-widest text-lg font-mono placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-shadow transition-colors"
+                               placeholder="******">
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 ml-1"><i class='bx bx-info-circle'></i> If you don't know your code, ask your administrator.</p>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" 
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all active:scale-[0.98]">
+                        Sign In Securely
+                    </button>
+                </div>
+            </form>
+            
+        </div>
+        
+        <div class="bg-slate-50 border-t border-slate-100 p-4 text-center">
+            <p class="text-xs text-slate-400 font-medium tracking-wide">QRAttendance Role-Based Access System</p>
+        </div>
+    </div>
+
+</body>
+</html>
